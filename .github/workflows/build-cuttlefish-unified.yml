@@ -38,7 +38,7 @@ jobs:
       - name: Build packages
         working-directory: android-cuttlefish
         run: |
-          sudo docker build --file "tools/buildutils/cw/Containerfile" --tag "android-cuttlefish-build" .
+          sudo docker build --file "tools/buildutils/cw/Containerfile" --build-arg BASE_IMAGE=mirror.gcr.io/library/debian:13 --tag "android-cuttlefish-build" .
           sudo docker run --rm -e CARGO_NET_GIT_FETCH_WITH_CLI=true -v "$PWD:/mnt/build" -w /mnt/build android-cuttlefish-build base
           sudo docker run --rm -e CARGO_NET_GIT_FETCH_WITH_CLI=true -v "$PWD:/mnt/build" -w /mnt/build android-cuttlefish-build frontend
       - name: Package debs
