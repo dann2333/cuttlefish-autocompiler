@@ -33,22 +33,14 @@ jobs:
         run: |
           git config --global --add url."https://github.com/".insteadOf "ssh://git@github.com/"
           git config --global --add url."https://github.com/".insteadOf "git@github.com:"
-      - name: Install dependencies
-        run: |
-          sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -y full-upgrade
-          sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y git devscripts equivs config-package-dev debhelper-compat golang curl zip
       - name: Clone android-cuttlefish
         run: git clone https://github.com/google/android-cuttlefish
-      # build_packages.sh only installs bazelisk when `bazel` is missing from PATH, but the
-      # runner images ship their own `bazel` while cuttlefish-common-build-deps depends on the
-      # `bazelisk` apt package. Install it explicitly on every architecture.
-      - name: Install bazelisk
-        working-directory: android-cuttlefish
-        run: sudo tools/buildutils/installbazel.sh
       - name: Build packages
         working-directory: android-cuttlefish
-        run: tools/buildutils/build_packages.sh
+        run: |
+          sudo docker build --file "tools/buildutils/cw/Containerfile" --tag "android-cuttlefish-build" .
+          sudo docker run --rm -e CARGO_NET_GIT_FETCH_WITH_CLI=true -v "$PWD:/mnt/build" -w /mnt/build android-cuttlefish-build base
+          sudo docker run --rm -e CARGO_NET_GIT_FETCH_WITH_CLI=true -v "$PWD:/mnt/build" -w /mnt/build android-cuttlefish-build frontend
       - name: Package debs
         working-directory: android-cuttlefish
         run: |
